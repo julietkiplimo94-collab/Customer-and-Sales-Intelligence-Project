@@ -1,0 +1,16 @@
+table,metric,rows_compared,rows_matching,match_pct,note
+transactions,transaction_date equals the truth,59990,59990,100.0,
+transactions,net_kes within 0.05 KES of the truth,59990,59922,99.89,
+transactions,payment_method equals the truth (excluding 'Unknown'),59810,59810,100.0,
+transaction_lines,quantity equals the truth,190415,190361,99.97,
+transaction_lines,unit_price within 1 KES of the truth,190415,190415,100.0,
+transaction_lines,line_net within 1 KES of the truth,190415,190350,99.97,
+customers,gender equals the truth,8000,8000,100.0,
+customers,age_band equals the truth,8000,8000,100.0,
+customers,home_county equals the truth,8000,8000,100.0,
+customers,loyalty_member equals the truth,8000,8000,100.0,
+products,category equals the truth,400,400,100.0,
+products,base_price within 5 KES of the truth (incl. imputed),400,396,99.0,
+stores,floor_area within 600 sqm of the truth (incl. imputed),30,29,96.67,
+transactions,Coverage: truth transactions kept in the clean table,60000,59990,99.983,Unrepairable: store_id blank
+transaction_lines,Coverage: truth lines kept in the clean table,190448,190415,99.983,Lines of the unrepairable transactions

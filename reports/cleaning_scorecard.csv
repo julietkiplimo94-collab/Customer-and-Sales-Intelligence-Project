@@ -1,0 +1,45 @@
+table,metric,before,after
+stores,Rows,30,30
+stores,Exact duplicate rows,0,0
+stores,Missing values (excluding legitimate blanks),0,0
+stores,Numeric cells stored as text,1,0
+stores,Date cells not in YYYY-MM-DD,4,0
+stores,Distinct spellings in county,14,12
+stores,Distinct spellings in format,3,3
+stores,Distinct spellings in catchment_type,3,3
+products,Rows,408,400
+products,Exact duplicate rows,8,0
+products,Missing values (excluding legitimate blanks),5,0
+products,Numeric cells stored as text,0,0
+products,Date cells not in YYYY-MM-DD,0,0
+products,Distinct spellings in category,40,10
+products,Distinct spellings in unit_size,40,26
+customers,Rows,8040,8000
+customers,Exact duplicate rows,40,0
+customers,Missing values (excluding legitimate blanks),0,15
+customers,Numeric cells stored as text,700,0
+customers,Date cells not in YYYY-MM-DD,1200,0
+customers,Distinct spellings in gender,12,3
+customers,Distinct spellings in age_band,9,5
+customers,Distinct spellings in home_county,48,12
+promotions,Rows,23,23
+promotions,Exact duplicate rows,0,0
+promotions,Missing values (excluding legitimate blanks),0,0
+promotions,Numeric cells stored as text,4,0
+promotions,Date cells not in YYYY-MM-DD,0,0
+transactions,Rows,60300,59990
+transactions,Exact duplicate rows,300,0
+transactions,Missing values (excluding legitimate blanks),460,120
+transactions,Numeric cells stored as text,18000,0
+transactions,Date cells not in YYYY-MM-DD,12000,0
+transactions,Distinct spellings in payment_method,19,5
+transaction_lines,Rows,191088,190415
+transaction_lines,Exact duplicate rows,600,0
+transaction_lines,Missing values (excluding legitimate blanks),220,0
+transaction_lines,Numeric cells stored as text,800,0
+transaction_lines,Date cells not in YYYY-MM-DD,0,0
+transaction_lines,Quantity outside 1-50,75,0
+transaction_lines,Rows whose line_net disagrees with quantity x price - discount,263,0
+transactions,Net amount negative,25,0
+transactions,ISO dates outside 2024 (year typos),20,0
+transactions,Orphan lines (no matching transaction),40,0

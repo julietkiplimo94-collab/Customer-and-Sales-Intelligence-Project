@@ -1,0 +1,51 @@
+step_no,table,step,issue,rows_before,rows_after,rows_affected,action,ledger_key
+1,stores,Remove exact duplicates,Whole row repeated,30,30,0,Dropped repeats,exact_duplicate_rows
+2,stores,Standardise county names,Name differs from the reference name for its county code,30,30,3,Name set from KNBS county code,county_name_variant
+3,stores,Parse opening_date,Dates not in YYYY-MM-DD,30,30,4,Parsed day-first formats to dates,date_format_dd/mm/YYYY
+4,stores,Parse floor_area_sqm,Numbers written with a thousands comma,30,30,1,"Stripped commas, converted to number",number_as_text
+5,stores,Fix impossible floor area,Area of 0 or blank,30,30,1,Replaced with the median area of stores of the same format,invalid_zero_area
+6,products,Remove exact duplicates,Whole row repeated,408,400,8,Dropped repeats,exact_duplicate_rows
+7,products,Remove repeated product_id,"Same key, different values",400,400,0,Kept first,
+8,products,Standardise category labels,"Case, spacing or '&'/'and' differences",400,400,60,Mapped to the most frequent spelling,category_label_variant
+9,products,Standardise unit_size,Upper/lower case differences,400,400,28,Mapped to the most frequent spelling,unit_size_case_variant
+10,products,Impute missing base price,Blank price,400,400,5,Median price of the same item and size across brands (approximate),missing_base_price
+11,customers,Remove exact duplicates,Whole row repeated,8040,8000,40,Dropped repeats,exact_duplicate_rows
+12,customers,Remove repeated customer_id,"Same key, different values",8000,8000,0,Kept first,
+13,customers,Standardise gender,female/Male/f/m and spacing variants,8000,8000,900,"Mapped to F, M or Unspecified",gender_label_variant
+14,customers,Convert loyalty flag to 0/1,Yes/No/Y/N/True/False text,8000,8000,700,Mapped to integer 0/1,loyalty_flag_as_text
+15,customers,Standardise age_band,En dash instead of hyphen,8000,8000,270,Mapped to the most frequent spelling,age_band_en_dash
+16,customers,Standardise home_county,Case or trailing-space variants,8000,8000,400,Name set from KNBS county code,county_name_variant
+17,customers,Parse registration_date,Dates not in YYYY-MM-DD,8000,8000,1200,Parsed day-first format to dates,date_format_dd/mm/YYYY
+18,customers,Invalidate future registration dates,Registration after 31 Dec 2024,8000,8000,15,Set to missing (true date unknown),future_registration_date
+19,promotions,Parse discount_pct,Percent signs in numbers,23,23,4,"Stripped %, converted to number",percent_as_text
+20,promotions,Fix reversed dates,Start date after end date,23,23,1,Swapped start and end,start_after_end
+21,transactions,Remove exact duplicates,Whole row repeated (batch re-send),60300,60000,300,Dropped repeats,exact_duplicate_rows
+22,transactions,Remove repeated transaction_id,"Same key, different values",60000,60000,0,Kept first,
+23,transactions,Parse transaction_date (dd/mm/YYYY),Dates written day/month/year,60000,60000,9000,Parsed with day-first format,date_format_dd/mm/YYYY
+24,transactions,Parse transaction_date (dd-Mon-YYYY),Dates written like 05-Mar-2024,60000,60000,3000,Parsed with month-name format,date_format_dd-Mon-YYYY
+25,transactions,Fix year typos,Year not 2024 but 2024 with two digits swapped,60000,60000,20,Year corrected,year_typo_2042
+26,transactions,Drop undatable rows,"Date missing, unparseable or outside 2024 after fixes",60000,60000,0,Dropped,
+27,transactions,Flag missing transaction_time,Time blank,60000,60000,120,Left missing; daypart set to 'Unknown',missing_time
+28,transactions,Parse money columns,"Amounts written like 'KES 1,234.50'",60000,60000,6000,"Stripped text, converted to number",amount_as_text
+29,transactions,Standardise payment_method,Spelling and case variants,60000,60000,7200,"Mapped to Cash, M-Pesa, Airtel Money, Card",payment_label_variant
+30,transactions,Flag missing payment_method,Payment method blank,60000,60000,180,Set to 'Unknown' (not guessed),missing_payment_method
+31,transactions,Drop rows with no store,"store_id blank, cannot be repaired",60000,59990,10,Dropped (their lines become orphans),missing_store_id
+32,transactions,Check store foreign key,store_id not in stores,59990,59990,0,Dropped,
+33,transactions,Check customer foreign key,"customer_id not in customers (blank = walk-in, kept)",59990,59990,0,Set to blank,
+34,transaction_lines,Remove exact duplicates,Whole row repeated,191088,190488,600,Dropped repeats,exact_duplicate_rows
+35,transaction_lines,Remove repeated line_id,"Same key, different values",190488,190488,0,Kept first,
+36,transaction_lines,Drop orphan lines (id never existed),transaction_id not in the transactions file,190488,190448,40,Dropped,orphan_lines
+37,transaction_lines,Drop orphan lines (parent transaction removed),Parent transaction was dropped as unrepairable,190448,190415,33,Dropped,
+38,transaction_lines,Check product foreign key,product_id not in products,190415,190415,0,Dropped,
+39,transaction_lines,Parse discount_pct,Percent signs in numbers,190415,190415,800,"Stripped %, converted to number",percent_as_text
+40,transaction_lines,Standardise promo_id,Lower-case ids,190415,190415,300,Upper-cased,promo_id_lower_case
+41,transaction_lines,Check promotion foreign key,"promo_id not in promotions (blank = no promotion, kept)",190415,190415,0,Set to blank,
+42,transaction_lines,Fix quantity above the limit,Quantity above 50,190415,190415,45,Replaced with the median quantity of the category,quantity_outlier_high
+43,transaction_lines,Fix quantity of zero or below,Quantity 0 or negative (no returns table exists),190415,190415,30,Replaced with the median quantity of the category,quantity_zero_or_negative
+44,transaction_lines,Impute missing unit_price,Price blank,190415,190415,220,"Median price of that product in that month, scaled to the store (approximate)",missing_unit_price
+45,transaction_lines,Correct price outliers,Price more than 3x (or under 1/3) the expected price,190415,190415,40,Replaced with the expected price,price_outlier_x100
+46,transaction_lines,Recompute line totals,Stored line_net disagrees with quantity x price - discount,190415,190415,150,"Recomputed from quantity, price and discount % (rows with a corrected price or quantity are recomputed too)",stale_line_total
+47,transactions,Fill missing net_kes from lines,net_kes blank,59990,59990,150,Derived as the sum of line totals,missing_net
+48,transactions,Fix negative net_kes,Amount stored with a minus sign,59990,59990,25,Derived as the sum of line totals,negative_net
+49,transactions,Reconcile totals with lines,Stored net differs from the sum of its lines (mostly after line corrections),59990,59990,67,Totals and n_lines rebuilt from the cleaned lines,
+50,transactions,Check every transaction has lines,Transactions with no surviving lines (kept with stored totals),59990,59990,0,Flagged only,

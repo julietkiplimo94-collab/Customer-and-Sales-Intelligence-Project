@@ -10,7 +10,7 @@ It builds a retail analytics dataset for a fictional 30-store supermarket chain 
 
 An earlier version of this project analysed a mobile-money platform's fees and agents, and read its data from a local `J:\` drive that was not in the repository. This version replaces that with a retail brief, uses relative paths only, and commits the raw data.
 
-## Real and simulated: project contents
+## Real and simulated: what is what
 
 | Data | Status | Source | Where |
 |------|--------|--------|-------|
@@ -22,6 +22,7 @@ An earlier version of this project analysed a mobile-money platform's fees and a
 | M-Pesa vs Airtel Money split | Real figure used as an **assumption** | Communications Authority, share of mobile money subscriptions, Sep 2024 | `MPESA_SHARE_OF_MOBILE` in `src/generate_data.py` |
 | Stores, products, customers, promotions | **Simulated** | `src/generate_data.py` | `data/raw/synthetic/` |
 | Transactions and transaction lines | **Simulated** | `src/generate_data.py` | `data/raw/synthetic/` |
+| Messy POS export (same sales data with **injected** defects) | **Simulated** | `src/make_messy_export.py` | `data/raw/pos_export/` |
 
 Sources, release dates and terms of use are listed in [`docs/data_inventory.xlsx`](docs/data_inventory.xlsx).
 
@@ -39,13 +40,18 @@ customer-sales-bi-project/
 ├── data/
 │   ├── raw/
 │   │   ├── external/           # REAL extracts (CPI, population, usage) + draft holiday list
-│   │   └── synthetic/          # SIMULATED tables + generation_log.json (seed, checksums)
+│   │   ├── synthetic/          # SIMULATED clean tables + generation_log.json (seed, checksums)
+│   │   └── pos_export/         # SIMULATED messy export (injected defects) + injection_ledger.json
 │   ├── sources/                # original PDFs, git-ignored (see data/sources/README.md)
-│   └── processed/              # derived files, git-ignored
+│   └── processed/              # clean/ and features/ tables, rebuilt by the pipeline, git-ignored
+├── reports/                    # cleaning evidence: log, before/after scorecard, report, audit
 ├── src/
 │   ├── generate_data.py        # builds data/raw/synthetic/ from data/raw/external/
-│   └── validate_data.py        # 27 integrity checks
-└── notebooks/                  # analysis (read from data/raw/ with relative paths)
+│   ├── validate_data.py        # 27 integrity checks on the raw tables
+│   ├── make_messy_export.py    # copies the tables into data/raw/pos_export/ and injects defects
+│   └── clean_data.py           # the cleaning and feature pipeline
+└── notebooks/
+    └── 02_cleaning_pipeline.ipynb   # runs the pipeline and shows before/after evidence
 ```
 
 ## Quick start
@@ -56,6 +62,10 @@ cd customer-sales-bi-project
 
 python src/generate_data.py      # optional: the CSVs are already committed
 python src/validate_data.py      # expect: 27/27 checks passed
+
+pip install -r requirements.txt  # pandas is needed from here on
+python src/make_messy_export.py  # optional: data/raw/pos_export/ is already committed
+python src/clean_data.py --audit # cleans the raw export and writes data/processed/ and reports/
 ```
 
 Options: `--seed 42` (default), `--transactions 60000`, `--customers 8000`.
@@ -116,6 +126,32 @@ These are set at the top of `src/generate_data.py`. Anything an analysis finds a
 
 The generator uses only the Python standard library and a seeded `random.Random`. Running it twice with the same seed, parameters and Python version gives byte-identical files; `data/raw/synthetic/generation_log.json` records each file's SHA-256 checksum. Standard-library random streams are stable across recent Python 3 releases but are not guaranteed to be, so a different Python version could in principle change the numbers.
 
+## Cleaning pipeline
+
+`src/clean_data.py` reads the six raw tables as text and rebuilds everything from them on every run (nothing in `data/processed/` is edited by hand). Steps, in order: fix types, standardise labels, remove duplicates, handle missing values, handle outliers, check integrity, build features. Each of its 50 steps logs rows before, rows after and rows affected.
+
+**The raw file is messy on purpose.** The generated tables are clean, so a pipeline run on them fixes nothing. `src/make_messy_export.py` therefore copies them to `data/raw/pos_export/` and injects defects a real POS or CRM export would have. These defects were injected by a script and were not found in real data; the exact count of each is recorded in `data/raw/pos_export/injection_ledger.json`.
+
+| Table | Raw rows | Clean rows | Main fixes |
+|-------|---------:|-----------:|------------|
+| transactions | 60,300 | 59,990 | 300 duplicate rows; 12,000 day-first dates parsed; 20 year typos; 6,000 text amounts; 7,200 payment spellings; 150 missing and 25 negative totals rebuilt from lines; 10 rows with no store dropped |
+| transaction_lines | 191,088 | 190,415 | 600 duplicates; 73 orphan lines; 75 impossible quantities; 40 price outliers; 220 missing prices imputed; 800 text percentages; 150 stale totals |
+| customers | 8,040 | 8,000 | 40 duplicates; 900 gender spellings; 700 text flags; 1,200 dates; 15 impossible future dates blanked |
+| products | 408 | 400 | 8 duplicates; 60 category spellings; 5 missing prices imputed |
+| stores, promotions | 30, 23 | 30, 23 | county names, text number, impossible area, swapped dates |
+
+**Evidence** (all in `reports/`, regenerated on every run):
+- `cleaning_log.csv`: one row per step with rows before, after and affected.
+- `cleaning_scorecard.csv`: problems before vs after, per table.
+- `cleaning_report.md`: the same, readable, with the rules used.
+- `audit_vs_truth.csv`: the cleaned tables compared with the untouched tables in `data/raw/synthetic/`.
+
+**Results.** The pipeline made 31,970 fixes. For all 37 injected defect types it counted exactly the injected number. Against the answer key, repaired unit prices are within 1 KES for 100% of lines, quantities match for 99.97%, and payment methods and dates match for 100%. Missing prices and areas are estimates, so a few are approximate. Run on the already-clean tables it makes 0 fixes, so it does not change good data.
+
+**Not recoverable, so not repaired:** 10 transactions with no `store_id` are dropped (with their lines), blank payment methods become `Unknown` rather than guessed, and 15 impossible registration dates become blank.
+
+**Features built** in `data/processed/features/`: calendar, payday and public-holiday flags, payment group, customer segment, margin and discount rate, the KNBS CPI join (overall and by division), customer RFM scores, store-month and county summaries.
+
 ## Known limitations
 
 - Sales are synthetic, and 60,000 transactions is a sample, not the volume of a real 30-store chain.
@@ -124,6 +160,8 @@ The generator uses only the Python standard library and a seeded `random.Random`
 - May 2024 CPI was revised after the first release (139.85 to 139.64). The revised figure is used for the overall index; the May division changes come from the original release.
 - County payment rates are from 2021; sales are for 2024.
 - The public holiday list is a draft and must be verified.
+- The messy export's defects are injected, so the cleaning results show that the pipeline works, not how dirty a real retailer's data is.
+- Imputed prices and areas are estimates; see `reports/audit_vs_truth.csv` for how close they were.
 
 ## Sources and terms
 

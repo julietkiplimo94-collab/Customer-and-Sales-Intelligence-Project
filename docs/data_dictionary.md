@@ -103,3 +103,5 @@ Share of adults (%) using banks, banks excluding mobile banking, and mobile mone
 
 ### public_holidays_2024.csv
 **Draft.** Date and name of 2024 public holidays, written from memory. `source_status` says to verify each date against the Kenya Gazette.
+
+

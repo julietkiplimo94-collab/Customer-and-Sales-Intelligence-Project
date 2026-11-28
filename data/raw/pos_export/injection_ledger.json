@@ -1,0 +1,223 @@
+{
+  "seed": 42,
+  "note": "Defects below were INJECTED by make_messy_export.py.",
+  "tables": {
+    "stores": [
+      {
+        "defect": "county_name_variant",
+        "rows": 3,
+        "description": "County name in upper case"
+      },
+      {
+        "defect": "date_format_dd/mm/YYYY",
+        "rows": 4,
+        "description": "opening_date written as dd/mm/YYYY"
+      },
+      {
+        "defect": "number_as_text",
+        "rows": 1,
+        "description": "floor_area_sqm written with a thousands comma"
+      },
+      {
+        "defect": "invalid_zero_area",
+        "rows": 1,
+        "description": "floor_area_sqm of 0 (impossible)"
+      }
+    ],
+    "products": [
+      {
+        "defect": "category_label_variant",
+        "rows": 60,
+        "description": "Category in lower case, with spaces or 'and' for '&'"
+      },
+      {
+        "defect": "unit_size_case_variant",
+        "rows": 28,
+        "description": "unit_size in upper case (only counted where it changes the text)"
+      },
+      {
+        "defect": "missing_base_price",
+        "rows": 5,
+        "description": "base_price_kes blank"
+      },
+      {
+        "defect": "exact_duplicate_rows",
+        "rows": 8,
+        "description": "Whole product row repeated"
+      }
+    ],
+    "customers": [
+      {
+        "defect": "gender_label_variant",
+        "rows": 900,
+        "description": "Gender written as female/Male/f/m etc."
+      },
+      {
+        "defect": "loyalty_flag_as_text",
+        "rows": 700,
+        "description": "loyalty_member written as Yes/No/Y/N/True/False"
+      },
+      {
+        "defect": "date_format_dd/mm/YYYY",
+        "rows": 1200,
+        "description": "registration_date written as dd/mm/YYYY"
+      },
+      {
+        "defect": "future_registration_date",
+        "rows": 15,
+        "description": "registration_date in 2027 (impossible)"
+      },
+      {
+        "defect": "county_name_variant",
+        "rows": 400,
+        "description": "home_county in lower/upper case or with trailing space"
+      },
+      {
+        "defect": "age_band_en_dash",
+        "rows": 270,
+        "description": "age_band written with an en dash (only bands that contain a hyphen change)"
+      },
+      {
+        "defect": "exact_duplicate_rows",
+        "rows": 40,
+        "description": "Whole customer row repeated"
+      }
+    ],
+    "promotions": [
+      {
+        "defect": "percent_as_text",
+        "rows": 4,
+        "description": "discount_pct written like '10%'"
+      },
+      {
+        "defect": "start_after_end",
+        "rows": 1,
+        "description": "start_date and end_date swapped"
+      }
+    ],
+    "transactions": [
+      {
+        "defect": "date_format_dd/mm/YYYY",
+        "rows": 9000,
+        "description": "transaction_date written as dd/mm/YYYY"
+      },
+      {
+        "defect": "date_format_dd-Mon-YYYY",
+        "rows": 3000,
+        "description": "transaction_date written like 05-Mar-2024"
+      },
+      {
+        "defect": "year_typo_2042",
+        "rows": 20,
+        "description": "Year typed as 2042 instead of 2024 (digits swapped)"
+      },
+      {
+        "defect": "amount_as_text",
+        "rows": 6000,
+        "description": "gross/discount/net written like 'KES 1,234.50'"
+      },
+      {
+        "defect": "payment_label_variant",
+        "rows": 7200,
+        "description": "payment_method spelled/cased inconsistently"
+      },
+      {
+        "defect": "missing_payment_method",
+        "rows": 180,
+        "description": "payment_method blank"
+      },
+      {
+        "defect": "missing_time",
+        "rows": 120,
+        "description": "transaction_time blank"
+      },
+      {
+        "defect": "missing_net",
+        "rows": 150,
+        "description": "net_kes blank (recoverable from lines)"
+      },
+      {
+        "defect": "negative_net",
+        "rows": 25,
+        "description": "net_kes stored with a minus sign (recoverable from lines)"
+      },
+      {
+        "defect": "missing_store_id",
+        "rows": 10,
+        "description": "store_id blank (not recoverable)"
+      },
+      {
+        "defect": "exact_duplicate_rows",
+        "rows": 300,
+        "description": "Whole transaction row repeated (batch re-send)"
+      }
+    ],
+    "transaction_lines": [
+      {
+        "defect": "missing_unit_price",
+        "rows": 220,
+        "description": "unit_price_kes blank"
+      },
+      {
+        "defect": "quantity_outlier_high",
+        "rows": 45,
+        "description": "quantity of 100 to 999 (keying error)"
+      },
+      {
+        "defect": "quantity_zero_or_negative",
+        "rows": 30,
+        "description": "quantity of 0 or -1"
+      },
+      {
+        "defect": "price_outlier_x100",
+        "rows": 40,
+        "description": "unit_price multiplied by 100 (decimal slip)"
+      },
+      {
+        "defect": "percent_as_text",
+        "rows": 800,
+        "description": "discount_pct written like '10.0%'"
+      },
+      {
+        "defect": "stale_line_total",
+        "rows": 150,
+        "description": "line_net_kes does not equal quantity x price - discount"
+      },
+      {
+        "defect": "promo_id_lower_case",
+        "rows": 300,
+        "description": "promo_id written in lower case"
+      },
+      {
+        "defect": "exact_duplicate_rows",
+        "rows": 600,
+        "description": "Whole line row repeated"
+      },
+      {
+        "defect": "orphan_lines",
+        "rows": 40,
+        "description": "Lines pointing at transaction ids that do not exist"
+      }
+    ]
+  },
+  "files": {
+    "stores.csv": {
+      "rows": 30
+    },
+    "products.csv": {
+      "rows": 408
+    },
+    "customers.csv": {
+      "rows": 8040
+    },
+    "promotions.csv": {
+      "rows": 23
+    },
+    "transactions.csv": {
+      "rows": 60300
+    },
+    "transaction_lines.csv": {
+      "rows": 191088
+    }
+  }
+}
